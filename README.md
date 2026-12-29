@@ -28,3 +28,26 @@ git remote add origin https://github.com/jesusmpt/AI-Engineering.git
 
 git push -u origin main
 
+
+
+Para usuario y contraseña hay 2 opciones:
+
+Opción 1: inicio de sesión en el navegador (recomendada en Windows)
+
+1.git config --global credential.helper manager
+
+2.git push -u origin main
+
+3.Sign in with your browser
+
+4.Esperar a que suba el Código y cerrar el navegador
+
+Opción 2: token personal de acceso
+
+1. En GitHub, ve a Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. En la consola usarlo como contraseña
+
+
+
+az login --tenant 9ff87f7c-8358-46b5-88bc-d73c09ce789f
+
