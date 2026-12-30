@@ -25,6 +25,25 @@ param publicNetworkAccess string
 @description('Additional tags')
 param extraTags object = {}
 
+@description('Model deployment name')
+param modelDeploymentName string
+
+@description('Model name')
+param modelName string
+
+@description('Model format')
+param modelFormat string
+
+@description('Model version')
+param modelVersion string
+
+@description('Model deployment SKU')
+param modelSkuName string
+
+@description('Model deployment capacity')
+@minValue(1)
+param modelCapacity int
+
 // VARIABLES
 var foundryName = '${foundryBaseName}-${environment}-${instance}'
 var projectName = '${projectBaseName}-${environment}'
@@ -66,7 +85,24 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
     description: 'AI Engineering ${environment} project'
   }
 }
+resource modelDeployment 'Microsoft.CognitiveServices/accounts/deployments@2025-06-01' = {
+  parent: aiFoundry
+  name: modelDeploymentName
+  sku: {
+    name: modelSkuName
+    capacity: modelCapacity
+  }
+  properties: {
+    model: {
+      format: modelFormat
+      name: modelName
+      version: modelVersion
+    }
+  }
+}
 
+output deploymentName string = modelDeployment.name
+output deploymentId string = modelDeployment.id
 output foundryResourceId string = foundry.id
 output foundryResourceName string = foundry.name
 output projectResourceId string = project.id
