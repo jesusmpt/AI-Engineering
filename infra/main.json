@@ -1,0 +1,127 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.50.24.23643",
+      "templateHash": "1343524506026291406"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Azure deployment region"
+      }
+    },
+    "environment": {
+      "type": "string",
+      "allowedValues": [
+        "dev",
+        "test",
+        "prod"
+      ],
+      "metadata": {
+        "description": "Deployment environment"
+      }
+    },
+    "foundryBaseName": {
+      "type": "string",
+      "metadata": {
+        "description": "Base name of the Foundry account"
+      }
+    },
+    "projectBaseName": {
+      "type": "string",
+      "metadata": {
+        "description": "Base name of the Foundry project"
+      }
+    },
+    "instance": {
+      "type": "string",
+      "metadata": {
+        "description": "Instance identifier"
+      }
+    },
+    "publicNetworkAccess": {
+      "type": "string",
+      "allowedValues": [
+        "Enabled",
+        "Disabled"
+      ],
+      "metadata": {
+        "description": "Allow access to public endpoint for this lab"
+      }
+    },
+    "extraTags": {
+      "type": "object",
+      "defaultValue": {},
+      "metadata": {
+        "description": "Additional tags"
+      }
+    }
+  },
+  "variables": {
+    "foundryName": "[format('{0}-{1}-{2}', parameters('foundryBaseName'), parameters('environment'), parameters('instance'))]",
+    "projectName": "[format('{0}-{1}', parameters('projectBaseName'), parameters('environment'))]",
+    "commonTags": "[union(createObject('environment', parameters('environment'), 'project', 'AI-Engineering', 'managedBy', 'Bicep'), parameters('extraTags'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.CognitiveServices/accounts",
+      "apiVersion": "2025-06-01",
+      "name": "[variables('foundryName')]",
+      "location": "[parameters('location')]",
+      "kind": "AIServices",
+      "sku": {
+        "name": "S0"
+      },
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "allowProjectManagement": true,
+        "customSubDomainName": "[variables('foundryName')]",
+        "disableLocalAuth": true,
+        "publicNetworkAccess": "[parameters('publicNetworkAccess')]"
+      }
+    },
+    {
+      "type": "Microsoft.CognitiveServices/accounts/projects",
+      "apiVersion": "2025-06-01",
+      "name": "[format('{0}/{1}', variables('foundryName'), variables('projectName'))]",
+      "location": "[parameters('location')]",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "tags": "[variables('commonTags')]",
+      "properties": {
+        "displayName": "[variables('projectName')]",
+        "description": "[format('AI Engineering {0} project', parameters('environment'))]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', variables('foundryName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "foundryResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.CognitiveServices/accounts', variables('foundryName'))]"
+    },
+    "foundryResourceName": {
+      "type": "string",
+      "value": "[variables('foundryName')]"
+    },
+    "projectResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.CognitiveServices/accounts/projects', variables('foundryName'), variables('projectName'))]"
+    },
+    "projectName": {
+      "type": "string",
+      "value": "[variables('projectName')]"
+    }
+  }
+}
